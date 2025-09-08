@@ -33,6 +33,10 @@ public class MetricsController {
     @PostMapping
     public ResponseEntity<String> saveMetrics(@RequestBody MetricsDTO metricsDTO) {
         metricsDTO.setLocation(httpRequestUtils.getClientLocationFromIp());
+
+        String serverUUID = metricsDTO.getServerUUID() == null ? "" : metricsDTO.getServerUUID();
+        metricsDTO.setServerUUID(serverUUID);
+
         metricsService.saveMetrics(metricsDTO);
 
         return ResponseEntity.ok("Saved");
