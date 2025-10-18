@@ -5,7 +5,7 @@ plugins {
 }
 
 group = 'net.flectone.pulse'
-version = '0.0.4-SNAPSHOT'
+version = '0.0.5'
 
 java {
     toolchain {
@@ -15,7 +15,7 @@ java {
 
 bootJar {
     archiveBaseName = 'FlectonePulseBackend'
-    archiveVersion = '0.0.4'
+    archiveVersion = '0.0.5'
 }
 
 configurations {
@@ -31,9 +31,10 @@ repositories {
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-cache'
+    implementation 'com.github.ben-manes.caffeine:caffeine'
     implementation 'org.apache.xmlgraphics:batik-svg-dom:1.17'
     implementation 'org.apache.xmlgraphics:batik-svggen:1.16'
-    implementation 'com.google.guava:guava:32.1.2-jre'
     implementation 'org.apache.maven:maven-artifact:4.0.0-rc-4'
 
     implementation 'com.google.code.gson:gson:2.13.0'

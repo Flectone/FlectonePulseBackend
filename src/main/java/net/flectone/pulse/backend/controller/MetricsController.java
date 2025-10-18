@@ -1,14 +1,15 @@
 package net.flectone.pulse.backend.controller;
 
 import lombok.RequiredArgsConstructor;
-import net.flectone.pulse.backend.aspect.CachedHourlySvg;
+import lombok.SneakyThrows;
 import net.flectone.pulse.backend.aspect.SpamProtect;
+import net.flectone.pulse.backend.config.CacheConfig;
 import net.flectone.pulse.backend.dto.MetricsDTO;
 import net.flectone.pulse.backend.generator.*;
 import net.flectone.pulse.backend.service.MetricsService;
 import net.flectone.pulse.backend.util.HttpUtils;
-import org.apache.batik.svggen.SVGGraphics2DIOException;
 import org.apache.maven.artifact.versioning.ComparableVersion;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.util.Pair;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -42,9 +43,14 @@ public class MetricsController {
         return ResponseEntity.ok("Saved");
     }
 
-    @CachedHourlySvg
+    @Cacheable(value = CacheConfig.SVG_CACHE, key = "'mainSvg'")
     @GetMapping("/svg")
-    public ResponseEntity<String> getMainSvg() throws SVGGraphics2DIOException {
+    public ResponseEntity<String> getMainSvg() {
+        return svgResponse(generateMainSvg());
+    }
+
+    @SneakyThrows
+    public SvgGenerator generateMainSvg() {
         Instant now = Instant.now();
         Instant currentHour = now.truncatedTo(ChronoUnit.HOURS);
         int hoursToFetch = 6 * 24 + currentHour.atZone(ZoneOffset.UTC).getHour() + 1;
@@ -92,41 +98,56 @@ public class MetricsController {
                     .put(hourOfDay, count);
         });
 
-        return svgResponse(new TimeSeriesSvg(
+        return new TimeSeriesSvg(
                 playersDayHour,
                 serversDayHour,
                 new ArrayList<>(serversDayHour.keySet()),
                 currentHour.atZone(ZoneOffset.UTC).getHour(),
                 " players",
                 " servers"
-        ));
+        );
     }
 
-    @CachedHourlySvg
+    @Cacheable(value = CacheConfig.SVG_CACHE, key = "'serverVersionsSvg'")
     @GetMapping("/svg/server-versions")
-    public ResponseEntity<String> getVersionsDistributionSvg() throws SVGGraphics2DIOException {
+    public ResponseEntity<String> getVersionsDistributionSvg() {
+        return svgResponse(generateVersionsDistributionSvg());
+    }
+
+    @SneakyThrows
+    public SvgGenerator generateVersionsDistributionSvg() {
         Map<String, Long> data = getGroupedAndSortedData(
                 MetricsDTO::getServerVersion,
                 Map.Entry.comparingByKey(Comparator.comparing(ComparableVersion::new).reversed())
         );
 
-        return svgResponse(new BarDistributionSvg(data, ""));
+        return new BarDistributionSvg(data, "");
     }
 
-    @CachedHourlySvg
+    @Cacheable(value = CacheConfig.SVG_CACHE, key = "'ramUsageSvg'")
     @GetMapping("/svg/ram-usage")
-    public ResponseEntity<String> getRamUsageSvg() throws SVGGraphics2DIOException {
+    public ResponseEntity<String> getRamUsageSvg() {
+        return svgResponse(generateRamUsageSvg());
+    }
+
+    @SneakyThrows
+    public SvgGenerator generateRamUsageSvg() {
         Map<String, Long> data = getGroupedAndSortedData(
                 m -> String.valueOf((int) Math.ceil(m.getTotalRAM() / (1024.0 * 1024.0 * 1024.0))),
                 Comparator.<Map.Entry<String, Long>>comparingInt(e -> Integer.parseInt(e.getKey())).reversed()
         );
 
-        return svgResponse(new BarDistributionSvg(data, " GB"));
+        return new BarDistributionSvg(data, " GB");
     }
 
-    @CachedHourlySvg
+    @Cacheable(value = CacheConfig.SVG_CACHE, key = "'modulesStatusSvg'")
     @GetMapping("/svg/modules-status")
-    public ResponseEntity<String> getModulesStatusSvg() throws SVGGraphics2DIOException {
+    public ResponseEntity<String> getModulesStatusSvg() {
+        return svgResponse(generateModulesStatusSvg());
+    }
+
+    @SneakyThrows
+    public SvgGenerator generateModulesStatusSvg() {
         List<MetricsDTO> metricsDTOS = metricsService.getMetrics(1, ChronoUnit.HOURS);
 
         Map<String, Long> modulesStats = metricsDTOS.stream()
@@ -137,12 +158,17 @@ public class MetricsController {
                 ));
 
         long total = metricsDTOS.size();
-        return svgResponse(new StatusItemsSvg(modulesStats, total, "Enabled", "Disabled"));
+        return new StatusItemsSvg(modulesStats, total, "Enabled", "Disabled");
     }
 
-    @CachedHourlySvg
+    @Cacheable(value = CacheConfig.SVG_CACHE, key = "'serverTypes'")
     @GetMapping("/svg/server-types")
-    public ResponseEntity<String> getServerTypesSvg() throws SVGGraphics2DIOException {
+    public ResponseEntity<String> getServerTypesSvg() {
+        return svgResponse(generateServerTypesSvg());
+    }
+
+    @SneakyThrows
+    public SvgGenerator generateServerTypesSvg() {
         List<MetricsDTO> metrics = metricsService.getMetrics(1, ChronoUnit.HOURS);
 
         Map<String, Pair<Long, Long>> data = metrics.stream()
@@ -155,118 +181,167 @@ public class MetricsController {
                         )
                 ));
 
-        return svgResponse(new ComparisonSvg(data, "Players", "Servers"));
+        return new ComparisonSvg(data, "Players", "Servers");
     }
 
-    @CachedHourlySvg
+    @Cacheable(value = CacheConfig.SVG_CACHE, key = "'onlineModeSvg'")
     @GetMapping("/svg/online-mode")
-    public ResponseEntity<String> getOnlineModeSvg() throws SVGGraphics2DIOException {
+    public ResponseEntity<String> getOnlineModeSvg() {
+        return svgResponse(generateOnlineModeSvg());
+    }
+
+    @SneakyThrows
+    public SvgGenerator generateOnlineModeSvg() {
         Map<String, Long> data = getGroupedAndSortedData(
                 MetricsDTO::getOnlineMode,
                 Map.Entry.<String, Long>comparingByValue().reversed()
         );
 
-        return svgResponse(new BarDistributionSvg(data, ""));
+        return new BarDistributionSvg(data, "");
     }
 
-
-    @CachedHourlySvg
+    @Cacheable(value = CacheConfig.SVG_CACHE, key = "'pluginVersionsSvg'")
     @GetMapping("/svg/project-versions")
-    public ResponseEntity<String> getPluginVersionsSvg() throws SVGGraphics2DIOException {
+    public ResponseEntity<String> getPluginVersionsSvg() {
+        return svgResponse(generatePluginVersionsSvg());
+    }
+
+    @SneakyThrows
+    public SvgGenerator generatePluginVersionsSvg() {
         Map<String, Long> data = getGroupedAndSortedData(
                 MetricsDTO::getProjectVersion,
                 Map.Entry.comparingByKey(Comparator.comparing(ComparableVersion::new).reversed())
         );
 
-        return svgResponse(new BarDistributionSvg(data, "", "-"));
+        return new BarDistributionSvg(data, "", "-");
     }
 
-    @CachedHourlySvg
+    @Cacheable(value = CacheConfig.SVG_CACHE, key = "'pluginLanguagesSvg'")
     @GetMapping("/svg/project-languages")
-    public ResponseEntity<String> getPluginLanguagesSvg() throws SVGGraphics2DIOException {
+    public ResponseEntity<String> getPluginLanguagesSvg() {
+        return svgResponse(generatePluginLanguagesSvg());
+    }
+
+    @SneakyThrows
+    public SvgGenerator generatePluginLanguagesSvg() {
         Map<String, Long> data = getGroupedAndSortedData(
                 MetricsDTO::getProjectLanguage,
                 Map.Entry.<String, Long>comparingByValue().reversed()
         );
 
-        return svgResponse(new BarDistributionSvg(data, ""));
+        return new BarDistributionSvg(data, "");
     }
 
-    @CachedHourlySvg
+    @Cacheable(value = CacheConfig.SVG_CACHE, key = "'proxyModesSvg'")
     @GetMapping("/svg/proxy-modes")
-    public ResponseEntity<String> getProxyModesSvg() throws SVGGraphics2DIOException {
+    public ResponseEntity<String> getProxyModesSvg() {
+        return svgResponse(generateProxyModesSvg());
+    }
+
+    @SneakyThrows
+    public SvgGenerator generateProxyModesSvg() {
         Map<String, Long> data = getGroupedAndSortedData(
                 MetricsDTO::getProxyMode,
                 Map.Entry.<String, Long>comparingByValue().reversed()
         );
 
-        return svgResponse(new BarDistributionSvg(data, ""));
+        return new BarDistributionSvg(data, "");
     }
 
-    @CachedHourlySvg
+    @Cacheable(value = CacheConfig.SVG_CACHE, key = "'databaseModesSvg'")
     @GetMapping("/svg/database-modes")
-    public ResponseEntity<String> getDatabaseModesSvg() throws SVGGraphics2DIOException {
+    public ResponseEntity<String> getDatabaseModesSvg() {
+        return svgResponse(generateDatabaseModesSvg());
+    }
+
+    @SneakyThrows
+    public SvgGenerator generateDatabaseModesSvg() {
         Map<String, Long> data = getGroupedAndSortedData(
                 MetricsDTO::getDatabaseMode,
                 Map.Entry.<String, Long>comparingByValue().reversed()
         );
 
-        return svgResponse(new BarDistributionSvg(data, ""));
+        return new BarDistributionSvg(data, "");
     }
 
-    @CachedHourlySvg
+    @Cacheable(value = CacheConfig.SVG_CACHE, key = "'serverLocationsSvg'")
     @GetMapping("/svg/server-locations")
-    public ResponseEntity<String> getServerLocationsSvg() throws SVGGraphics2DIOException {
+    public ResponseEntity<String> getServerLocationsSvg() {
+        return svgResponse(generateServerLocationsSvg());
+    }
+
+    @SneakyThrows
+    public SvgGenerator generateServerLocationsSvg() {
         Map<String, Long> data = getGroupedAndSortedData(
                 MetricsDTO::getLocation,
                 Map.Entry.<String, Long>comparingByValue().reversed()
         );
 
-        return svgResponse(new CircleDistributionSvg(data, "", true));
+        return new CircleDistributionSvg(data, "", true);
     }
 
-    @CachedHourlySvg
+    @Cacheable(value = CacheConfig.SVG_CACHE, key = "'javaVersionsSvg'")
     @GetMapping("/svg/java-versions")
-    public ResponseEntity<String> getJavaVersionsSvg() throws SVGGraphics2DIOException {
+    public ResponseEntity<String> getJavaVersionsSvg() {
+        return svgResponse(generateJavaVersionsSvg());
+    }
+
+    @SneakyThrows
+    public SvgGenerator generateJavaVersionsSvg() {
         Map<String, Long> data = getGroupedAndSortedData(
                 MetricsDTO::getJavaVersion,
                 Map.Entry.comparingByKey(Comparator.comparing(ComparableVersion::new).reversed())
         );
 
-        return svgResponse(new BarDistributionSvg(data, ""));
+        return new BarDistributionSvg(data, "");
     }
 
-    @CachedHourlySvg
+    @Cacheable(value = CacheConfig.SVG_CACHE, key = "'coreCountsSvg'")
     @GetMapping("/svg/core-counts")
-    public ResponseEntity<String> getCoreCountsSvg() throws SVGGraphics2DIOException {
+    public ResponseEntity<String> getCoreCountsSvg() {
+        return svgResponse(generateCoreCountsSvg());
+    }
+
+    @SneakyThrows
+    public SvgGenerator generateCoreCountsSvg() {
         Map<String, Long> data = getGroupedAndSortedData(
                 metricsDTO -> String.valueOf(metricsDTO.getCpuCores()),
                 Comparator.<Map.Entry<String, Long>>comparingInt(e -> Integer.parseInt(e.getKey())).reversed()
         );
 
-        return svgResponse(new BarDistributionSvg(data, " cores"));
+        return new BarDistributionSvg(data, " cores");
     }
 
-    @CachedHourlySvg
+    @Cacheable(value = CacheConfig.SVG_CACHE, key = "'systemArchsSvg'")
     @GetMapping("/svg/system-archs")
-    public ResponseEntity<String> getSystemArchsSvg() throws SVGGraphics2DIOException {
+    public ResponseEntity<String> getSystemArchsSvg() {
+        return svgResponse(generateSystemArchsSvg());
+    }
+
+    @SneakyThrows
+    public SvgGenerator generateSystemArchsSvg() {
         Map<String, Long> data = getGroupedAndSortedData(
                 MetricsDTO::getOsArchitecture,
                 Map.Entry.<String, Long>comparingByValue().reversed()
         );
 
-        return svgResponse(new BarDistributionSvg(data, ""));
+        return new BarDistributionSvg(data, "");
     }
 
-    @CachedHourlySvg
+    @Cacheable(value = CacheConfig.SVG_CACHE, key = "'operationSystemsSvg'")
     @GetMapping("/svg/operation-systems")
-    public ResponseEntity<String> getOperationSystemsSvg() throws SVGGraphics2DIOException {
+    public ResponseEntity<String> getOperationSystemsSvg() {
+        return svgResponse(generateOperationSystemsSvg());
+    }
+
+    @SneakyThrows
+    public SvgGenerator generateOperationSystemsSvg() {
         Map<String, Long> data = getGroupedAndSortedData(
                 MetricsDTO::getOsName,
                 Map.Entry.<String, Long>comparingByValue().reversed()
         );
 
-        return svgResponse(new CircleDistributionSvg(data, "", true));
+        return new CircleDistributionSvg(data, "", true);
     }
 
     private <T> Map<String, Long> getGroupedAndSortedData(Function<MetricsDTO, T> classifier,
@@ -286,9 +361,10 @@ public class MetricsController {
                 ));
     }
 
-    private ResponseEntity<String> svgResponse(SvgGenerator generator) throws SVGGraphics2DIOException {
+    @SneakyThrows
+    private ResponseEntity<String> svgResponse(SvgGenerator svg) {
         return ResponseEntity.ok()
                 .contentType(MediaType.valueOf("image/svg+xml"))
-                .body(generator.generate());
+                .body(svg.generate());
     }
 }
