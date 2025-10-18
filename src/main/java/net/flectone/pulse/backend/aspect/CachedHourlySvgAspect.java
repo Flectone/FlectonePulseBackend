@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import java.lang.reflect.Method;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.concurrent.TimeUnit;
 
 @Aspect
 @Component
@@ -18,6 +19,7 @@ public class CachedHourlySvgAspect {
 
     private final Cache<String, Object> cache = CacheBuilder.newBuilder()
             .maximumSize(100)
+            .expireAfterAccess(2, TimeUnit.HOURS)
             .build();
 
     @Around("@annotation(CachedHourlySvg)")
