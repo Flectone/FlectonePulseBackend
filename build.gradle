@@ -5,7 +5,7 @@ plugins {
 }
 
 group = 'net.flectone.pulse'
-version = '0.0.5'
+version = '0.0.6'
 
 java {
     toolchain {
@@ -15,7 +15,7 @@ java {
 
 bootJar {
     archiveBaseName = 'FlectonePulseBackend'
-    archiveVersion = '0.0.5'
+    archiveVersion = '0.0.6'
 }
 
 configurations {
@@ -43,8 +43,4 @@ dependencies {
     annotationProcessor 'org.projectlombok:lombok'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-}
-
-tasks.named('test') {
-    useJUnitPlatform()
 }

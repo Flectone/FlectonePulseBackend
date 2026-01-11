@@ -17,7 +17,7 @@ public abstract class SvgGenerator {
     protected final SvgDimensions dimensions;
     protected final SvgColorPalette colors;
 
-    public SvgGenerator(SvgDimensions dimensions, SvgColorPalette colors) {
+    protected SvgGenerator(SvgDimensions dimensions, SvgColorPalette colors) {
         this.dimensions = dimensions;
         this.colors = colors;
         this.doc = SvgUtils.createSvgDocument(dimensions.width(), dimensions.height());
@@ -27,7 +27,7 @@ public abstract class SvgGenerator {
         svg.setFont(new Font("Segoe UI", Font.PLAIN, 12));
     }
 
-    public SvgGenerator() {
+    protected SvgGenerator() {
         this(new SvgDimensions(1200, 600, 80), SvgColorPalette.defaultPalette());
     }
 
