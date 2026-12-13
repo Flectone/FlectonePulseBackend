@@ -1,5 +1,8 @@
 package net.flectone.pulse.backend.util;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -13,7 +16,7 @@ import java.net.URL;
 @Component
 public class HttpUtils {
 
-    private final String IP_API_URL = "http://ip-api.com/line/<ip>?fields=country";
+    private final String IP_API_URL = "https://ipwho.is/<ip>?fields=country";
 
     private final String[] IP_HEADER_CANDIDATES = {
             "X-Forwarded-For",
@@ -53,9 +56,13 @@ public class HttpUtils {
         String url = IP_API_URL.replace("<ip>", ip);
 
         try (BufferedReader reader = new BufferedReader(new InputStreamReader((new URL(url)).openStream()))){
-            return reader.readLine();
+            JsonObject response = JsonParser.parseReader(reader).getAsJsonObject();
 
-        } catch (IOException ignored) {}
+            if (response.has("country")) {
+                return response.get("country").getAsString();
+            }
+
+        } catch (IOException | JsonParseException | IllegalStateException ignored) {}
 
         return "Unknown";
     }
