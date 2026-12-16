@@ -15,12 +15,14 @@ public class CacheConfig {
 
     public static final String SVG_CACHE = "svgCache";
     public static final String SPAM_CACHE = "spamCache";
+    public static final String ADDONS_CACHE = "addonsCache";
 
     @Bean
     public CacheManager cacheManager() {
         CaffeineCacheManager cacheManager = new CaffeineCacheManager();
         cacheManager.registerCustomCache(SVG_CACHE, caffeineConfig().build());
         cacheManager.registerCustomCache(SPAM_CACHE, spamCacheConfig().build());
+        cacheManager.registerCustomCache(ADDONS_CACHE, addonsCacheConfig().build());
         return cacheManager;
     }
 
@@ -32,6 +34,11 @@ public class CacheConfig {
     @Bean
     public Caffeine<Object, Object> spamCacheConfig() {
         return Caffeine.newBuilder().expireAfterWrite(30, TimeUnit.MINUTES);
+    }
+
+    @Bean
+    public Caffeine<Object, Object> addonsCacheConfig() {
+        return Caffeine.newBuilder().expireAfterWrite(5, TimeUnit.MINUTES);
     }
 
 }
