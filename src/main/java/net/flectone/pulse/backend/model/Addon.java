@@ -20,7 +20,6 @@ public class Addon {
     @Column(columnDefinition = "TEXT", nullable = false)
     private String descriptionEn;
 
-    @Column(nullable = false)
     private String githubUrl;
 
     private String modrinthUrl;

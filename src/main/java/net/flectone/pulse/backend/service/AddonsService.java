@@ -28,16 +28,22 @@ public class AddonsService {
     }
 
     private AddonDTO toDto(Addon addon) {
-        String modrinth = addon.getModrinthUrl();
-        if (modrinth != null && modrinth.isBlank()) {
-            modrinth = null;
-        }
+        String github = normalizeUrl(addon.getGithubUrl());
+        String modrinth = normalizeUrl(addon.getModrinthUrl());
 
         return new AddonDTO(
                 addon.getName(),
                 new AddonDescription(addon.getDescriptionRu(), addon.getDescriptionEn()),
-                new AddonLinks(addon.getGithubUrl(), modrinth)
+                new AddonLinks(github, modrinth)
         );
+    }
+
+    private String normalizeUrl(String url) {
+        if (url != null && url.isBlank()) {
+            return null;
+        }
+
+        return url;
     }
 
 }
