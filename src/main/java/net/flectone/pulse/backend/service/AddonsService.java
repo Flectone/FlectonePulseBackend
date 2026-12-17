@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.flectone.pulse.backend.dto.AddonDTO;
 import net.flectone.pulse.backend.dto.AddonDescription;
-import net.flectone.pulse.backend.dto.AddonLinks;
 import net.flectone.pulse.backend.dto.JsonAddonsResponse;
 import net.flectone.pulse.backend.model.Addon;
 import net.flectone.pulse.backend.repository.AddonsRepository;
@@ -28,22 +27,25 @@ public class AddonsService {
     }
 
     private AddonDTO toDto(Addon addon) {
-        String github = normalizeUrl(addon.getGithubUrl());
-        String modrinth = normalizeUrl(addon.getModrinthUrl());
+        String author = normalizeString(addon.getAuthor());
+        String avatar = normalizeString(addon.getAvatarUrl());
+        String projectUrl = normalizeString(addon.getProjectUrl());
 
         return new AddonDTO(
                 addon.getName(),
+                author,
+                avatar,
                 new AddonDescription(addon.getDescriptionRu(), addon.getDescriptionEn()),
-                new AddonLinks(github, modrinth)
+                projectUrl
         );
     }
 
-    private String normalizeUrl(String url) {
-        if (url != null && url.isBlank()) {
+    private String normalizeString(String value) {
+        if (value != null && value.isBlank()) {
             return null;
         }
 
-        return url;
+        return value;
     }
 
 }

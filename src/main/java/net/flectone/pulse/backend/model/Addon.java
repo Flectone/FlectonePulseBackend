@@ -14,14 +14,16 @@ public class Addon {
     @Column(nullable = false)
     private String name;
 
+    private String author;
+
+    private String avatarUrl;
+
     @Column(columnDefinition = "TEXT", nullable = false)
     private String descriptionRu;
 
     @Column(columnDefinition = "TEXT", nullable = false)
     private String descriptionEn;
 
-    private String githubUrl;
-
-    private String modrinthUrl;
+    private String projectUrl;
 
 }
