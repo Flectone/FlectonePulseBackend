@@ -33,3 +33,7 @@ spring:
 
 server:
   port: 8080
+
+geoip:
+  database-path: ${GEOIP_DB_PATH:./data/GeoLite2-Country.mmdb}
+  auto-update: ${GEOIP_AUTO_UPDATE:true}
