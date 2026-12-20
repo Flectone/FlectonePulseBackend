@@ -37,3 +37,6 @@ server:
 geoip:
   database-path: ${GEOIP_DB_PATH:./data/GeoLite2-Country.mmdb}
   auto-update: ${GEOIP_AUTO_UPDATE:true}
+
+addons:
+  admin-token: ${ADDONS_ADMIN_TOKEN:}

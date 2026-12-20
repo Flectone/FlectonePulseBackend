@@ -26,4 +26,7 @@ public class Addon {
 
     private String projectUrl;
 
+    @Column(nullable = false, columnDefinition = "TINYINT(1) NOT NULL DEFAULT 1")
+    private boolean valid = true;
+
 }
