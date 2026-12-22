@@ -16,13 +16,25 @@ public class CacheConfig {
     public static final String SVG_CACHE = "svgCache";
     public static final String SPAM_CACHE = "spamCache";
     public static final String ADDONS_CACHE = "addonsCache";
+    public static final String EDITOR_SESSION_CACHE = "editorSessionCache";
+    public static final String EDITOR_PATCH_CACHE = "editorPatchCache";
+    public static final String EDITOR_RATE_LIMIT_CACHE = "editorRateLimitCache";
 
     @Bean
-    public CacheManager cacheManager() {
+    public CacheManager cacheManager(EditorProperties editorProperties) {
         CaffeineCacheManager cacheManager = new CaffeineCacheManager();
         cacheManager.registerCustomCache(SVG_CACHE, caffeineConfig().build());
         cacheManager.registerCustomCache(SPAM_CACHE, spamCacheConfig().build());
         cacheManager.registerCustomCache(ADDONS_CACHE, addonsCacheConfig().build());
+
+        long sessionTtl = Math.max(1, editorProperties.getSessionTtlMinutes());
+        cacheManager.registerCustomCache(EDITOR_SESSION_CACHE, Caffeine.newBuilder().expireAfterAccess(sessionTtl, TimeUnit.MINUTES).maximumSize(5_000).build());
+
+        long patchTtl = Math.max(1, editorProperties.getPatchTtlMinutes());
+        cacheManager.registerCustomCache(EDITOR_PATCH_CACHE, Caffeine.newBuilder().expireAfterWrite(patchTtl, TimeUnit.MINUTES).maximumSize(5_000).build());
+
+        cacheManager.registerCustomCache(EDITOR_RATE_LIMIT_CACHE, Caffeine.newBuilder().expireAfterWrite(24, TimeUnit.HOURS).maximumSize(10_000).build());
+
         return cacheManager;
     }
 

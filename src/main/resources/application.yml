@@ -40,3 +40,14 @@ geoip:
 
 addons:
   admin-token: ${ADDONS_ADMIN_TOKEN:}
+
+editor:
+  admin-token: ${EDITOR_ADMIN_TOKEN:${ADDONS_ADMIN_TOKEN:}}
+  web-base-url: ${EDITOR_WEB_BASE_URL:https://flectone.net}
+  trial-max-applies: ${EDITOR_TRIAL_MAX_APPLIES:3}
+  trial-max-servers-per-ip: ${EDITOR_TRIAL_MAX_SERVERS_PER_IP:5}
+  trial-max-sessions-per-ip-per-day: ${EDITOR_TRIAL_MAX_SESSIONS_PER_IP_PER_DAY:10}
+  session-ttl-minutes: ${EDITOR_SESSION_TTL_MINUTES:30}
+  patch-ttl-minutes: ${EDITOR_PATCH_TTL_MINUTES:30}
+  default-max-servers: ${EDITOR_DEFAULT_MAX_SERVERS:3}
+  allowed-origins: ${EDITOR_ALLOWED_ORIGINS:https://flectone.net}
