@@ -30,9 +30,13 @@ public class MetricsService {
 
     public void saveMetrics(MetricsDTO requestDTO) {
         String modules;
+        String jitMetrics = null;
 
         try {
-            modules = objectMapper.writeValueAsString((requestDTO.getModules()));
+            modules = objectMapper.writeValueAsString(requestDTO.getModules());
+            if (requestDTO.getJitMetrics() != null && !requestDTO.getJitMetrics().isEmpty()) {
+                jitMetrics = objectMapper.writeValueAsString(requestDTO.getJitMetrics());
+            }
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
         }
@@ -54,6 +58,7 @@ public class MetricsService {
         serverMetrics.setDatabaseMode(requestDTO.getDatabaseMode());
         serverMetrics.setPlayerCount(requestDTO.getPlayerCount());
         serverMetrics.setModules(modules);
+        serverMetrics.setJitMetrics(jitMetrics);
         serverMetrics.setCreatedAt(requestDTO.getCreatedAt());
 
         metricsRepository.save(serverMetrics);

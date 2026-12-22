@@ -37,6 +37,9 @@ public class ServerMetrics {
     @Column(columnDefinition = "TEXT")
     private String modules;
 
+    @Column(columnDefinition = "TEXT")
+    private String jitMetrics;
+
 //    @CreationTimestamp
     @Column(updatable = false)
     private Instant createdAt;
